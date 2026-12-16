@@ -336,6 +336,19 @@ When enabled, the AI Normalizer applies a non-semantic attack using PyTorch and 
 
 ---
 
+## Interface languages
+
+Use the Language menu and restart to apply your choice. English is the
+default. Set `IDBU_LANG` to override the saved choice for one launch
+(`en`, `zh_CN`, `ja`, `es`, `fr`); unset it to use the menu again.
+The launcher can set `IDBU_DEFAULT_LANG` for first use.
+
+To add a language, duplicate `languages/fr.json` as a new locale code,
+set `name` in the target language, and translate message values only.
+Keep placeholders, file patterns and newlines intact. Missing translations
+fall back to English. Native dialogs follow the OS; backend errors are unchanged.
+Run `python -m unittest discover -s tests -p test_languages.py` from the project root.
+
 ## Contributing
 
 * PRs welcome. If you modify UI layout or parameter names, keep the `args` mapping consistent or update `README` and `worker.py` accordingly.

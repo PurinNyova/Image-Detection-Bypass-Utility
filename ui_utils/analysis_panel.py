@@ -15,6 +15,10 @@ and clear_plots(). Uses helpers from utils:
 
 from PyQt5.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QGroupBox, QSizePolicy, QLabel
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
+from ui_languages import tr, language
+if language in ("zh_CN", "ja"):
+    from matplotlib import rcParams
+    rcParams["font.sans-serif"] = (["Yu Gothic", "Meiryo", "Noto Sans CJK JP"] if language == "ja" else ["Microsoft YaHei", "SimHei", "Noto Sans CJK SC"]) + ["DejaVu Sans"]
 import numpy as np
 import os
 
@@ -75,7 +79,7 @@ class AnalysisPanel(QWidget):
         If path is invalid or an error occurs, plots are cleared and a status message is shown.
         """
         if not path or not os.path.exists(path):
-            self.status_label.setText(f"No image: {path}")
+            self.status_label.setText(tr("No image: {path}").format(path=path))
             self.status_label.setVisible(True)
             self.clear_plots()
             return
@@ -88,7 +92,7 @@ class AnalysisPanel(QWidget):
             if gray.ndim != 2:
                 raise ValueError("expected 2D grayscale array")
         except Exception as e:
-            self.status_label.setText(f"Failed to load image: {e}")
+            self.status_label.setText(tr("Failed to load image: {e}").format(e=e))
             self.status_label.setVisible(True)
             self.clear_plots()
             return
@@ -98,9 +102,9 @@ class AnalysisPanel(QWidget):
         # -------------------- Histogram --------------------
         try:
             self.hist_ax.cla()
-            self.hist_ax.set_title('Grayscale histogram')
-            self.hist_ax.set_xlabel('Intensity')
-            self.hist_ax.set_ylabel('Count')
+            self.hist_ax.set_title(tr('Grayscale histogram'))
+            self.hist_ax.set_xlabel(tr('Intensity'))
+            self.hist_ax.set_ylabel(tr('Count'))
             flat = gray.ravel()
             if flat.dtype.kind == 'f' and flat.max() <= 1.0:
                 flat = (flat * 255.0).astype(np.uint8)
@@ -109,7 +113,7 @@ class AnalysisPanel(QWidget):
         except Exception as e:
             self.hist_ax.cla()
             self.hist_canvas.draw()
-            self.status_label.setText(f"Histogram error: {e}")
+            self.status_label.setText(tr("Histogram error: {e}").format(e=e))
             self.status_label.setVisible(True)
 
         # -------------------- FFT magnitude --------------------
@@ -118,7 +122,7 @@ class AnalysisPanel(QWidget):
             if mag_log is None:
                 raise ValueError("compute_fft_magnitude returned None")
             self.fft_ax.cla()
-            self.fft_ax.set_title('FFT magnitude (log)')
+            self.fft_ax.set_title(tr('FFT magnitude (log)'))
             self.fft_ax.imshow(mag_log, origin='lower', aspect='auto', cmap='inferno')
             self.fft_ax.set_xticks([])
             self.fft_ax.set_yticks([])
@@ -130,7 +134,7 @@ class AnalysisPanel(QWidget):
         except Exception as e:
             self.fft_ax.cla()
             self.fft_canvas.draw()
-            self.status_label.setText(f"FFT error: {e}")
+            self.status_label.setText(tr("FFT error: {e}").format(e=e))
             self.status_label.setVisible(True)
 
         # -------------------- Radial profile --------------------
@@ -139,15 +143,15 @@ class AnalysisPanel(QWidget):
             if centers is None or radial is None:
                 raise ValueError("radial_profile returned invalid data")
             self.radial_ax.cla()
-            self.radial_ax.set_title('Radial freq profile')
-            self.radial_ax.set_xlabel('Normalized radius')
-            self.radial_ax.set_ylabel('Mean magnitude')
+            self.radial_ax.set_title(tr('Radial freq profile'))
+            self.radial_ax.set_xlabel(tr('Normalized radius'))
+            self.radial_ax.set_ylabel(tr('Mean magnitude'))
             self.radial_ax.plot(centers, radial)
             self.radial_canvas.draw()
         except Exception as e:
             self.radial_ax.cla()
             self.radial_canvas.draw()
-            self.status_label.setText(f"Radial profile error: {e}")
+            self.status_label.setText(tr("Radial profile error: {e}").format(e=e))
             self.status_label.setVisible(True)
 
         # -------------------- GLCM Features --------------------
@@ -156,9 +160,9 @@ class AnalysisPanel(QWidget):
             if features is None:
                 raise ValueError("compute_glcm returned None")
             self.glcm_ax.cla()
-            self.glcm_ax.set_title('GLCM Features')
-            self.glcm_ax.set_xlabel('Offset')
-            self.glcm_ax.set_ylabel('Value')
+            self.glcm_ax.set_title(tr('GLCM Features'))
+            self.glcm_ax.set_xlabel(tr('Offset'))
+            self.glcm_ax.set_ylabel(tr('Value'))
             offsets = ['(0,1)', '(1,0)', '(1,1)', '(-1,1)']
             x = np.arange(len(offsets))
             for feature in ['contrast', 'correlation', 'energy', 'homogeneity']:
@@ -170,7 +174,7 @@ class AnalysisPanel(QWidget):
         except Exception as e:
             self.glcm_ax.cla()
             self.glcm_canvas.draw()
-            self.status_label.setText(f"GLCM error: {e}")
+            self.status_label.setText(tr("GLCM error: {e}").format(e=e))
             self.status_label.setVisible(True)
 
         # -------------------- LBP Histogram --------------------
@@ -179,16 +183,16 @@ class AnalysisPanel(QWidget):
             if hist is None:
                 raise ValueError("compute_lbp returned None")
             self.lbp_ax.cla()
-            self.lbp_ax.set_title('LBP Histogram')
-            self.lbp_ax.set_xlabel('Pattern')
-            self.lbp_ax.set_ylabel('Frequency')
+            self.lbp_ax.set_title(tr('LBP Histogram'))
+            self.lbp_ax.set_xlabel(tr('Pattern'))
+            self.lbp_ax.set_ylabel(tr('Frequency'))
             self.lbp_ax.bar(range(len(hist)), hist)
             self.lbp_ax.set_xticks(range(len(hist)))
             self.lbp_canvas.draw()
         except Exception as e:
             self.lbp_ax.cla()
             self.lbp_canvas.draw()
-            self.status_label.setText(f"LBP error: {e}")
+            self.status_label.setText(tr("LBP error: {e}").format(e=e))
             self.status_label.setVisible(True)
 
     def clear_plots(self):
